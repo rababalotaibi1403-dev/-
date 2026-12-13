@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>من بيتنا نرفع الراية | رباب بنت مرحوم الثبيتي</title>
+<style>
+:root{--g:#087447;--d:#075b39;--gold:#d7ad55;--ink:#18352a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#eef7f0,#fff8e9);font-family:Tahoma,Arial,sans-serif;color:var(--ink);line-height:1.8}
+.wrap{max-width:850px;margin:22px auto;padding:14px}.hero{background:linear-gradient(135deg,var(--d),#0c8753);color:white;text-align:center;padding:28px 16px;border:3px solid var(--gold);border-radius:22px}
+h1{margin:4px 0;font-size:clamp(25px,5vw,36px)}.teacher{color:#ffe6a6;font-weight:bold}.card{background:#fffdf7;margin-top:16px;padding:20px;border:1px solid #e5d7b8;border-radius:16px}
+h2{color:var(--d);margin:0 0 8px;font-size:21px}label{display:block;font-weight:bold;margin:12px 0 5px}
+input,textarea{width:100%;padding:12px;border:1px solid #c9d8cc;border-radius:10px;font:inherit}textarea{min-height:82px}
+button{border:0;border-radius:11px;background:var(--g);color:white;font:bold 16px Tahoma;padding:13px 18px;cursor:pointer;width:100%;margin-top:14px}
+button:disabled{opacity:.6;cursor:wait}.muted{color:#64766b;font-size:13px}.status{margin-top:10px;font-weight:bold}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
+.post{background:white;border:1px solid #e5e8df;border-radius:14px;overflow:hidden;box-shadow:0 5px 15px #1232}
+.post img{width:100%;height:190px;object-fit:cover;display:block}.postbody{padding:13px}.postbody h3{margin:0;color:var(--d);font-size:17px}.postbody p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{text-align:center;padding:20px;color:var(--d);font-weight:bold}
+</style>
+</head>
+<body><main class="wrap">
+<header class="hero"><div style="font-size:42px">🇸🇦</div><h1>من بيتنا نرفع الراية</h1>
+<p>مساحة أسرية نعبّر فيها عن حب الوطن ووفائنا لجنوده</p>
+<p class="teacher">إعداد المعلمة/ رباب بنت مرحوم الثبيتي</p></header>
+<form id="shareForm" class="card">
+<h2>١. من بيتنا نرفع الراية 🇸🇦</h2>
+<label>اسم الطالب/ـة *</label><input name="student" required maxlength="80" placeholder="اكتب الاسم">
+<label>صورة العلم السعودي *</label><input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
+<p class="muted">الحد الأقصى للصورة 5 ميجابايت. ستظهر الصورة والاسم والكتابات لجميع من يفتح الرابط.</p>
+<label>عبارتنا الوطنية *</label><textarea name="phrase" required maxlength="500" placeholder="وطنٌ نفخر به..."></textarea>
+<h2 style="margin-top:20px">٢. رسالة شكر لجنود الوطن 💚</h2>
+<label>رسالة الشكر والدعاء *</label><textarea name="message" required maxlength="700" placeholder="اللهم احفظ جنودنا البواسل..."></textarea>
+<button id="sendBtn" type="submit">إرسال ونشر المشاركة</button><div id="status" class="status" role="status"></div>
+</form>
+<section class="card"><h2>مشاركات أسرنا 💚</h2><p class="muted">تظهر المشاركات هنا تلقائيًا بعد إرسالها.</p><div id="gallery" class="gallery"><p>جارٍ تحميل المشاركات...</p></div></section>
+<footer>شكرًا لشركاء العز 💚<br>بمشاركتكم نغرس حب الوطن، وبأبنائنا نصنع المستقبل.<br>عز يا مال العز يا وطن 🇸🇦<br><span style="font-size:13px">المعلمة/ رباب بنت مرحوم الثبيتي</span></footer>
+</main>
+<script>
+const form=document.getElementById('shareForm'), statusBox=document.getElementById('status'), btn=document.getElementById('sendBtn'), gallery=document.getElementById('gallery');
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function loadPosts(){
+ try{
+  const r=await fetch('/.netlify/functions/submissions'); if(!r.ok) throw new Error();
+  const posts=await r.json();
+  if(!posts.length){gallery.innerHTML='<p>لا توجد مشاركات حتى الآن. كوني أول من يشاركنا! 🌿</p>';return;}
+  gallery.innerHTML=posts.map(p=>`<article class="post"><img loading="lazy" src="${esc(p.imageUrl)}" alt="صورة العلم"><div class="postbody"><h3>${esc(p.student)}</h3><p><b>عبارتنا الوطنية:</b><br>${esc(p.phrase)}</p><p><b>رسالة الشكر والدعاء:</b><br>${esc(p.message)}</p><div class="muted">${new Date(p.createdAt).toLocaleString('ar-SA')}</div></div></article>`).join('');
+ }catch(e){gallery.innerHTML='<p>تعذر تحميل المشاركات حاليًا. حدّثي الصفحة بعد قليل.</p>';}
+}
+form.addEventListener('submit',async e=>{
+ e.preventDefault(); statusBox.textContent='جارٍ إرسال مشاركتك...';btn.disabled=true;
+ try{
+  const fd=new FormData(form), file=fd.get('photo');
+  if(!file || !file.size) throw new Error('اختاري صورة العلم أولًا.');
+  if(file.size>5*1024*1024) throw new Error('حجم الصورة أكبر من 5 ميجابايت.');
+  const r=await fetch('/.netlify/functions/submissions',{method:'POST',body:fd});
+  const data=await r.json(); if(!r.ok) throw new Error(data.error||'لم يتم الإرسال.');
+  form.reset();statusBox.textContent='وصلت مشاركتك ونُشرت للجميع، شكرًا لكم 💚';await loadPosts();
+ }catch(err){statusBox.textContent=err.message||'حدث خطأ أثناء الإرسال.';}
+ finally{btn.disabled=false;}
+});
+loadPosts();
+</script></body></html>
